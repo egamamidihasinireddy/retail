@@ -1,0 +1,36 @@
+=========================================================
+           RETAIL SALES & INVENTORY REPORT
+=========================================================
+Total Products       : 12
+Total Transactions   : 21
+Total Units Sold     : 123
+Gross Revenue        : $1,198.00
+Discounts Applied    : $38.38
+Net Total Revenue    : $1,159.62
+Low-Stock Threshold  : < 15 units
+Low-Stock Alerts     : 8 items
+
+--- MONTHLY REVENUE ---
+  2026-01: $   157.15  (20 units, 4 sales)
+  2026-02: $   202.90  (17 units, 4 sales)
+  2026-03: $     0.00  (0 units, 0 sales)
+  2026-04: $   210.55  (27 units, 4 sales)
+  2026-05: $   269.90  (24 units, 4 sales)
+  2026-06: $   319.12  (35 units, 5 sales)
+
+--- TOP-SELLING PRODUCTS ---
+  1. P107 - Dark Chocolate Bar (70%): 24 units | $91.65
+  2. P101 - Organic Green Tea (100g): 20 units | $167.02
+  3. P102 - Artisan Espresso Beans (500g): 18 units | $304.20
+  4. P103 - Wholegrain Oat Cookies: 12 units | $54.15
+  5. P105 - Raw Wildflower Honey (350g): 10 units | $112.50
+
+--- LOW-STOCK INVENTORY ALERTS (< 15) ---
+  [ALERT] P103 - Wholegrain Oat Cookies | Stock: 2 | Supplier: Golden Crumb Bakery
+  [ALERT] P110 - Reusable Canvas Tote Bag | Stock: 6 | Supplier: EcoThread Studio
+  [ALERT] P104 - Cold-Pressed Olive Oil (750ml) | Stock: 8 | Supplier: Mediterranean Imports
+  [ALERT] P105 - Raw Wildflower Honey (350g) | Stock: 9 | Supplier: Meadow Apiaries
+  [ALERT] P112 - Matcha Latte Mix (200g) | Stock: 11 | Supplier: Leaf & Loom Co.
+  [ALERT] P102 - Artisan Espresso Beans (500g) | Stock: 12 | Supplier: RoastCraft Suppliers
+  [ALERT] P107 - Dark Chocolate Bar (70%) | Stock: 12 | Supplier: Cocoa Haven
+  [ALERT] P108 - Sparkling Mineral Water (6-Pack) | Stock: 14 | Supplier: Alpine Springs

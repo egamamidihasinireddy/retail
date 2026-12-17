@@ -1,0 +1,15 @@
+product_id,name,category,price,stock,supplier
+P101,Organic Green Tea (100g),Beverages,8.50,42,Leaf & Loom Co.
+P102,Artisan Espresso Beans (500g),Beverages,18.00,12,RoastCraft Suppliers
+P103,Wholegrain Oat Cookies,Snacks,4.75,8,Golden Crumb Bakery
+P104,Cold-Pressed Olive Oil (750ml),Pantry,14.50,25,Mediterranean Imports
+P105,Raw Wildflower Honey (350g),Pantry,11.25,9,Meadow Apiaries
+P106,Himalayan Pink Salt Grinder,Spices,6.00,34,Peak Minerals Ltd.
+P107,Dark Chocolate Bar (70%),Snacks,3.90,55,Cocoa Haven
+P108,Sparkling Mineral Water (6-Pack),Beverages,7.20,14,Alpine Springs
+P109,Almond Butter Smooth (300g),Pantry,9.80,19,NutriHarvest
+P110,Reusable Canvas Tote Bag,Lifestyle,12.00,6,EcoThread Studio
+P111,Scented Soy Candle (Vanilla),Lifestyle,15.50,22,Hearth & Glow
+P112,Matcha Latte Mix (200g),Beverages,16.40,11,Leaf & Loom Co.
+P103,Duplicate Oat Cookies,Snacks,4.75,10,Golden Crumb Bakery
+P113,Missing Price Item,Snacks,,20,Golden Crumb Bakery

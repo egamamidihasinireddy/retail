@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetailPulse — Sales & Inventory Analyzer</title>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0d9488;
+      --accent-dark: #0f766e;
+      --accent-soft: #ccfbf1;
+      --warn-bg: #fef3c7;
+      --warn-text: #b45309;
+      --danger-bg: #fee2e2;
+      --danger-text: #b91c1c;
+      --ok-bg: #dcfce7;
+      --ok-text: #15803d;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.5px;
+      font-size: 15px;
+      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.25);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .btn {
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover, .btn:hover {
+      background: var(--surface-muted);
+      border-color: #cbd5e1;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12.5px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 24px auto 48px;
+      padding: 0 24px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .toast {
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 13.5px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toast.show { display: flex; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      margin-top: 6px;
+      font-size: 28px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .kpi-alert {
+      border-left: 4px solid #d97706;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .chart-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .threshold-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="number"], input[type="text"], select {
+      font: inherit;
+      font-size: 13.5px;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="number"]:focus, input[type="text"]:focus, select:focus {
+      outline: 2px solid rgba(13, 148, 136, 0.25);
+      border-color: var(--accent);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      font-weight: 600;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .num { text-align: right; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 10px 14px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-dark);
+      border-bottom-color: var(--accent);
+      background: transparent;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .log-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      max-height: 280px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 24px 12px;
+      font-size: 13.5px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    }
+
+    .modal h3 { margin: 0 0 14px; font-size: 17px; }
+
+    .form-row {
+      display: grid;
+      gap: 5px;
+      margin-bottom: 13px;
+    }
+
+    .form-row label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Retail Agent Drawer */
+    .agent-fab {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 40;
+      border-radius: 999px;
+      padding: 12px 18px;
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #fff;
+      border: none;
+      box-shadow: 0 10px 24px rgba(13, 148, 136, 0.35);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .agent-fab:hover {
+      background: linear-gradient(135deg, #0f766e, #115e59);
+      transform: translateY(-1px);
+    }
+
+    .agent-drawer {
+      position: fixed;
+      right: 24px;
+      bottom: 80px;
+      width: min(430px, calc(100vw - 32px));
+      height: min(560px, calc(100vh - 110px));
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 45;
+    }
+
+    .agent-drawer.open { display: flex; }
+
+    .agent-head {
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .agent-head h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .agent-head p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .agent-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--surface-muted);
+    }
+
+    .msg {
+      max-width: 92%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      white-space: pre-wrap;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-bot {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+      width: 100%;
+    }
+
+    .agent-items {
+      margin-top: 8px;
+      display: grid;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .agent-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .agent-item.alert {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .agent-item-meta {
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+
+    .agent-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .chip-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--accent-dark);
+      border: 1px solid #cbd5e1;
+      font-weight: 600;
+    }
+
+    .chip-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .agent-form {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .agent-form input {
+      flex: 1;
+      min-width: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">RP</div>
+        <div>
+          <h1>RetailPulse</h1>
+          <p>Sales Performance &amp; Inventory Alert Dashboard</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button onclick="toggleAgentDrawer(true)" class="btn-primary">Ask Retail Agent</button>
+        <button onclick="openUploadModal()">+ Upload CSV / JSON</button>
+        <button onclick="reloadSampleData()">Reload Sample Data</button>
+        <button onclick="exportLowStock()">Export Low-Stock CSV</button>
+        <a class="btn" href="/api/export/report">Download Report</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast">
+      <span id="toast-msg"></span>
+      <button class="btn-sm" onclick="hideToast()" style="background:#1e293b;color:#fff;border-color:#334155;">Dismiss</button>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Net Revenue</div>
+        <div class="kpi-value" id="kpi-revenue">$0.00</div>
+        <div class="kpi-sub" id="kpi-discount">Discounts applied: $0.00</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Units Sold</div>
+        <div class="kpi-value" id="kpi-units">0</div>
+        <div class="kpi-sub" id="kpi-transactions">0 valid transactions</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Catalog Size</div>
+        <div class="kpi-value" id="kpi-products">0</div>
+        <div class="kpi-sub">Active products in SQLite</div>
+      </div>
+      <div class="card kpi-alert">
+        <div class="kpi-label">Low-Stock Alerts</div>
+        <div class="kpi-value" id="kpi-low-stock">0</div>
+        <div class="kpi-sub" id="kpi-threshold-label">Below 15 units</div>
+      </div>
+    </section>
+
+    <!-- Matplotlib Charts -->
+    <section class="charts-grid">
+      <div class="card chart-card">
+        <img id="chart-monthly" src="/charts/monthly_sales.png" alt="Monthly Net Revenue Chart" />
+      </div>
+      <div class="card chart-card">
+        <img id="chart-top" src="/charts/top_products.png" alt="Top-Selling Products Chart" />
+      </div>
+    </section>
+
+    <!-- Low-Stock Alerts -->
+    <section class="card">
+      <div class="section-head">
+        <h2>Inventory Reorder Alerts</h2>
+        <div class="threshold-bar">
+          <label for="reorder-input" style="font-size:13px;color:var(--text-muted);font-weight:600;">Reorder Level:</label>
+          <input id="reorder-input" type="number" min="1" max="500" value="15" style="width:80px;" />
+          <button class="btn-primary btn-sm" onclick="applyThreshold()">Apply</button>
+          <button class="btn-sm" onclick="setThreshold(10)">10</button>
+          <button class="btn-sm" onclick="setThreshold(15)">15</button>
+          <button class="btn-sm" onclick="setThreshold(25)">25</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Product Name</th>
+              <th>Category</th>
+              <th>Supplier</th>
+              <th class="num">Stock</th>
+              <th>Status</th>
+              <th class="num">Action</th>
+            </tr>
+          </thead>
+          <tbody id="low-stock-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tabbed Inventory / Revenue / Logs -->
+    <section class="card">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('inventory', this)">Inventory &amp; Search</button>
+        <button class="tab-btn" onclick="switchTab('revenue', this)">Revenue by Product</button>
+        <button class="tab-btn" onclick="switchTab('logs', this)">Processing Log (<span id="log-count">0</span>)</button>
+      </div>
+
+      <!-- Inventory Tab -->
+      <div id="tab-inventory" class="tab-panel active">
+        <div class="section-head">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search by product ID, name, category, or supplier..."
+            style="width:100%;max-width:420px;"
+            oninput="loadDashboard(false)"
+          />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Supplier</th>
+                <th class="num">Price</th>
+                <th class="num">Stock</th>
+                <th class="num">Action</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Revenue Tab -->
+      <div id="tab-revenue" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th class="num">Units Sold</th>
+                <th class="num">Orders</th>
+                <th class="num">Gross</th>
+                <th class="num">Net Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="revenue-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Log Tab -->
+      <div id="tab-logs" class="tab-panel">
+        <p style="margin-top:0;font-size:13px;color:var(--text-muted);">
+          Rejected rows (unknown product ID, negative quantity, invalid date, missing price, duplicates) recorded in <code>retail_errors.log</code>:
+        </p>
+        <div id="log-box" class="log-box">No log entries recorded yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Product Modal -->
+  <div id="edit-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="edit-title">Update Product</h3>
+      <input type="hidden" id="edit-id" />
+      <div class="form-row">
+        <label for="edit-price">Unit Price ($)</label>
+        <input id="edit-price" type="number" step="0.01" min="0.01" />
+      </div>
+      <div class="form-row">
+        <label for="edit-stock">Stock Quantity</label>
+        <input id="edit-stock" type="number" step="1" min="0" />
+      </div>
+      <div class="form-row">
+        <label for="edit-supplier">Supplier</label>
+        <input id="edit-supplier" type="text" />
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeEditModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveProductUpdate()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Data Modal -->
+  <div id="upload-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Upload Product or Sales Data</h3>
+      <div class="form-row">
+        <label for="upload-kind">Dataset Type</label>
+        <select id="upload-kind">
+          <option value="sales">Sales Transactions (CSV or JSON)</option>
+          <option value="products">Products Catalog (CSV or JSON)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="upload-mode">Import Mode</label>
+        <select id="upload-mode">
+          <option value="append">Append to existing SQLite records</option>
+          <option value="replace">Replace all tables before import</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="upload-file">Choose .csv or .json file</label>
+        <input id="upload-file" type="file" accept=".csv,.json" />
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeUploadModal()">Cancel</button>
+        <button class="btn-primary" onclick="submitUpload()">Import Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Retail Agent Launcher & Drawer -->
+  <button class="agent-fab" onclick="toggleAgentDrawer()">Ask Retail Agent</button>
+  <aside id="agent-drawer" class="agent-drawer" aria-label="Retail Inventory Agent">
+    <div class="agent-head">
+      <div>
+        <h3>RetailPulse Inventory Agent</h3>
+        <p>Ask about stock, SKUs, suppliers, sales, or logs</p>
+      </div>
+      <button class="btn-sm" onclick="toggleAgentDrawer(false)" style="background:#334155;color:#fff;border-color:#475569;">Close</button>
+    </div>
+    <div id="agent-messages" class="agent-messages">
+      <div class="msg msg-bot">Hi! I'm your RetailPulse Inventory Agent. Ask me about all inventory, a specific product (like P102 or Green Tea), low-stock items, suppliers, monthly sales, or processing errors.</div>
+    </div>
+    <div id="agent-chips" class="agent-chips">
+      <button class="chip-btn" onclick="sendAgentQuestion('Show all inventory')">Show all inventory</button>
+      <button class="chip-btn" onclick="sendAgentQuestion('What needs restocking?')">What needs restocking?</button>
+      <button class="chip-btn" onclick="sendAgentQuestion('Top selling products')">Top selling products</button>
+      <button class="chip-btn" onclick="sendAgentQuestion('Monthly revenue summary')">Monthly revenue</button>
+    </div>
+    <form class="agent-form" onsubmit="event.preventDefault(); sendAgentQuestion();">
+      <input id="agent-input" type="text" placeholder="Ask about inventory, P101, revenue..." autocomplete="off" />
+      <button type="submit" class="btn-primary">Ask</button>
+    </form>
+  </aside>
+
+  <script>
+    let currentProducts = [];
+    let currentLowStock = [];
+
+    function showToast(msg) {
+      document.getElementById("toast-msg").textContent = msg;
+      document.getElementById("toast").classList.add("show");
+    }
+
+    function hideToast() {
+      document.getElementById("toast").classList.remove("show");
+    }
+
+    function formatMoney(val) {
+      return "$" + Number(val || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function refreshChartImages() {
+      const ts = Date.now();
+      document.getElementById("chart-monthly").src = `/charts/monthly_sales.png?t=${ts}`;
+      document.getElementById("chart-top").src = `/charts/top_products.png?t=${ts}`;
+    }
+
+    function renderDashboard(data, updateCharts = false) {
+      const { analytics, products, logs } = data;
+      const s = analytics.summary;
+      currentProducts = products;
+      currentLowStock = analytics.low_stock_products;
+
+      document.getElementById("kpi-revenue").textContent = formatMoney(s.total_revenue);
+      document.getElementById("kpi-discount").textContent = `Discounts applied: ${formatMoney(s.total_discount)}`;
+      document.getElementById("kpi-units").textContent = s.total_units_sold.toLocaleString();
+      document.getElementById("kpi-transactions").textContent = `${s.total_transactions} valid transactions`;
+      document.getElementById("kpi-products").textContent = s.total_products;
+      document.getElementById("kpi-low-stock").textContent = s.low_stock_count;
+      document.getElementById("kpi-threshold-label").textContent = `Below ${s.reorder_level} units`;
+
+      // Low-stock table
+      const lowBody = document.getElementById("low-stock-body");
+      if (!analytics.low_stock_products.length) {
+        lowBody.innerHTML = `<tr><td colspan="7" class="empty-state">All products are above the reorder threshold (${s.reorder_level} units).</td></tr>`;
+      } else {
+        lowBody.innerHTML = analytics.low_stock_products.map(p => {
+          const badge = p.stock <= 6
+            ? `<span class="badge badge-danger">Critical</span>`
+            : `<span class="badge badge-warn">Low Stock</span>`;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(p.product_id)}</strong></td>
+              <td>${escapeHtml(p.name)}</td>
+              <td>${escapeHtml(p.category)}</td>
+              <td>${escapeHtml(p.supplier)}</td>
+              <td class="num"><strong>${p.stock}</strong></td>
+              <td>${badge}</td>
+              <td class="num"><button class="btn-sm" onclick="openEditModal('${escapeHtml(p.product_id)}')">Restock</button></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // Inventory table
+      const invBody = document.getElementById("inventory-body");
+      if (!products.length) {
+        invBody.innerHTML = `<tr><td colspan="7" class="empty-state">No products match your search.</td></tr>`;
+      } else {
+        invBody.innerHTML = products.map(p => `
+          <tr>
+            <td><strong>${escapeHtml(p.product_id)}</strong></td>
+            <td>${escapeHtml(p.name)}</td>
+            <td>${escapeHtml(p.category)}</td>
+            <td>${escapeHtml(p.supplier)}</td>
+            <td class="num">${formatMoney(p.price)}</td>
+            <td class="num">${p.stock}</td>
+            <td class="num"><button class="btn-sm" onclick="openEditModal('${escapeHtml(p.product_id)}')">Edit</button></td>
+          </tr>
+        `).join("");
+      }
+
+      // Revenue by product table
+      const revBody = document.getElementById("revenue-body");
+      if (!analytics.revenue_by_product.length) {
+        revBody.innerHTML = `<tr><td colspan="7" class="empty-state">No sales recorded yet.</td></tr>`;
+      } else {
+        revBody.innerHTML = analytics.revenue_by_product.map(r => `
+          <tr>
+            <td><strong>${escapeHtml(r.product_id)}</strong></td>
+            <td>${escapeHtml(r.product_name)}</td>
+            <td>${escapeHtml(r.category)}</td>
+            <td class="num">${r.units_sold}</td>
+            <td class="num">${r.transactions}</td>
+            <td class="num">${formatMoney(r.gross_revenue)}</td>
+            <td class="num"><strong>${formatMoney(r.net_revenue)}</strong></td>
+          </tr>
+        `).join("");
+      }
+
+      // Logs
+      document.getElementById("log-count").textContent = logs.length;
+      document.getElementById("log-box").textContent = logs.length
+        ? logs.join("\n")
+        : "No processing errors or warnings logged.";
+
+      if (updateCharts) refreshChartImages();
+    }
+
+    async function loadDashboard(updateCharts = false) {
+      const reorder = document.getElementById("reorder-input").value || 15;
+      const q = document.getElementById("search-input").value || "";
+      const res = await fetch(`/api/dashboard?reorder_level=${encodeURIComponent(reorder)}&q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      renderDashboard(data, updateCharts);
+    }
+
+    function applyThreshold() { loadDashboard(false); }
+    function setThreshold(val) {
+      document.getElementById("reorder-input").value = val;
+      loadDashboard(false);
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`tab-${name}`).classList.add("active");
+    }
+
+    function openEditModal(productId) {
+      const item = currentProducts.find(p => p.product_id === productId)
+        || currentLowStock.find(p => p.product_id === productId);
+      if (!item) return;
+      document.getElementById("edit-id").value = item.product_id;
+      document.getElementById("edit-title").textContent = `Update ${item.product_id} — ${item.name}`;
+      document.getElementById("edit-price").value = item.price;
+      document.getElementById("edit-stock").value = item.stock;
+      document.getElementById("edit-supplier").value = item.supplier;
+      document.getElementById("edit-modal").classList.add("open");
+    }
+
+    function closeEditModal() {
+      document.getElementById("edit-modal").classList.remove("open");
+    }
+
+    async function saveProductUpdate() {
+      const payload = {
+        product_id: document.getElementById("edit-id").value,
+        price: Number(document.getElementById("edit-price").value),
+        stock: Number(document.getElementById("edit-stock").value),
+        supplier: document.getElementById("edit-supplier").value,
+        reorder_level: Number(document.getElementById("reorder-input").value || 15)
+      };
+      const res = await fetch("/api/products/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+      if (!res.ok) {
+        showToast(`Update error: ${result.error}`);
+        return;
+      }
+      closeEditModal();
+      renderDashboard(result.dashboard, true);
+      showToast(`Updated ${payload.product_id} successfully.`);
+    }
+
+    async function reloadSampleData() {
+      const reorder = Number(document.getElementById("reorder-input").value || 15);
+      const res = await fetch("/api/reload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reorder_level: reorder })
+      });
+      const result = await res.json();
+      renderDashboard(result.dashboard, true);
+      const st = result.stats;
+      showToast(`Reloaded sample data: ${st.products_inserted} products (${st.products_rejected} rejected), ${st.sales_inserted} sales (${st.sales_rejected} rejected).`);
+    }
+
+    function exportLowStock() {
+      const reorder = document.getElementById("reorder-input").value || 15;
+      window.location.href = `/api/export/low-stock?reorder_level=${encodeURIComponent(reorder)}`;
+    }
+
+    function openUploadModal() {
+      document.getElementById("upload-modal").classList.add("open");
+    }
+
+    function closeUploadModal() {
+      document.getElementById("upload-modal").classList.remove("open");
+    }
+
+    function submitUpload() {
+      const fileInput = document.getElementById("upload-file");
+      const file = fileInput.files[0];
+      if (!file) {
+        showToast("Please choose a .csv or .json file first.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const payload = {
+          kind: document.getElementById("upload-kind").value,
+          mode: document.getElementById("upload-mode").value,
+          filename: file.name,
+          content: reader.result,
+          reorder_level: Number(document.getElementById("reorder-input").value || 15)
+        };
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (!res.ok) {
+          showToast(result.error || "Upload failed.");
+          return;
+        }
+        closeUploadModal();
+        fileInput.value = "";
+        renderDashboard(result.dashboard, true);
+        const st = result.stats;
+        showToast(`Import complete — Products: +${st.products_inserted} (${st.products_rejected} rejected), Sales: +${st.sales_inserted} (${st.sales_rejected} rejected).`);
+      };
+      reader.readAsText(file);
+    }
+
+    function toggleAgentDrawer(forceState) {
+      const drawer = document.getElementById("agent-drawer");
+      const open = typeof forceState === "boolean" ? forceState : !drawer.classList.contains("open");
+      drawer.classList.toggle("open", open);
+      if (open) {
+        document.getElementById("agent-input").focus();
+      }
+    }
+
+    function appendAgentMessage(role, text, items = []) {
+      const container = document.getElementById("agent-messages");
+      const box = document.createElement("div");
+      box.className = `msg ${role === "user" ? "msg-user" : "msg-bot"}`;
+      box.textContent = text;
+
+      if (items && items.length) {
+        const list = document.createElement("div");
+        list.className = "agent-items";
+        list.innerHTML = items.map(item => `
+          <div class="agent-item ${item.alert ? "alert" : ""}">
+            <div>
+              <strong>${escapeHtml(item.id)}</strong> · ${escapeHtml(item.label)}
+              <div class="agent-item-meta">${escapeHtml(item.meta)}</div>
+            </div>
+            <div style="text-align:right;font-weight:600;white-space:nowrap;">${escapeHtml(item.value)}</div>
+          </div>
+        `).join("");
+        box.appendChild(list);
+      }
+
+      container.appendChild(box);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function sendAgentQuestion(presetText) {
+      const input = document.getElementById("agent-input");
+      const question = (presetText !== undefined ? presetText : input.value).trim();
+      if (!question) return;
+      if (presetText === undefined) input.value = "";
+
+      appendAgentMessage("user", question);
+
+      const reorder = Number(document.getElementById("reorder-input").value || 15);
+      const res = await fetch("/api/agent/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, reorder_level: reorder })
+      });
+      const data = await res.json();
+      appendAgentMessage("bot", data.reply || "Unable to answer right now.", data.items || []);
+
+      if (Array.isArray(data.suggestions) && data.suggestions.length) {
+        document.getElementById("agent-chips").innerHTML = data.suggestions.map(s =>
+          `<button class="chip-btn" onclick="sendAgentQuestion('${escapeHtml(s).replace(/'/g, "\\'")}')">${escapeHtml(s)}</button>`
+        ).join("");
+      }
+    }
+
+    loadDashboard(false);
+  </script>
+</body>
+</html>
