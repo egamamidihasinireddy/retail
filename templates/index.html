@@ -375,6 +375,60 @@
       margin-top: 16px;
     }
 
+    .modal-wide {
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .bill-add-row {
+      display: grid;
+      grid-template-columns: 1fr 90px auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+
+    .bill-meta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .bill-summary {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 4px;
+      font-size: 13.5px;
+    }
+
+    .bill-summary-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .bill-summary-total {
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
+      padding-top: 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    .receipt-box {
+      background: var(--surface-muted);
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+    }
+
     @media (max-width: 960px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .charts-grid { grid-template-columns: 1fr; }
@@ -557,8 +611,8 @@
         </div>
       </div>
       <div class="actions">
-        <button onclick="toggleAgentDrawer(true)" class="btn-primary">Ask Retail Agent</button>
-        <button onclick="openUploadModal()">+ Upload CSV / JSON</button>
+        <button onclick="openBillModal()" class="btn-primary">+ New Bill</button>
+        <button onclick="toggleAgentDrawer(true)">Ask Retail Agent</button>
         <button onclick="reloadSampleData()">Reload Sample Data</button>
         <button onclick="exportLowStock()">Export Low-Stock CSV</button>
         <a class="btn" href="/api/export/report">Download Report</a>
@@ -576,8 +630,8 @@
     <section class="kpi-grid">
       <div class="card">
         <div class="kpi-label">Net Revenue</div>
-        <div class="kpi-value" id="kpi-revenue">$0.00</div>
-        <div class="kpi-sub" id="kpi-discount">Discounts applied: $0.00</div>
+        <div class="kpi-value" id="kpi-revenue">₹0.00</div>
+        <div class="kpi-sub" id="kpi-discount">Discounts applied: ₹0.00</div>
       </div>
       <div class="card">
         <div class="kpi-label">Units Sold</div>
@@ -641,6 +695,7 @@
     <section class="card">
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('inventory', this)">Inventory &amp; Search</button>
+        <button class="tab-btn" onclick="switchTab('sales', this)">Sales History (<span id="sales-count">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('revenue', this)">Revenue by Product</button>
         <button class="tab-btn" onclick="switchTab('logs', this)">Processing Log (<span id="log-count">0</span>)</button>
       </div>
@@ -670,6 +725,27 @@
               </tr>
             </thead>
             <tbody id="inventory-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sales History Tab -->
+      <div id="tab-sales" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sale ID</th>
+                <th>Date</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th class="num">Qty</th>
+                <th class="num">Unit Price</th>
+                <th class="num">Discount</th>
+                <th class="num">Net Total</th>
+              </tr>
+            </thead>
+            <tbody id="sales-body"></tbody>
           </table>
         </div>
       </div>
@@ -710,7 +786,7 @@
       <h3 id="edit-title">Update Product</h3>
       <input type="hidden" id="edit-id" />
       <div class="form-row">
-        <label for="edit-price">Unit Price ($)</label>
+        <label for="edit-price">Unit Price (₹)</label>
         <input id="edit-price" type="number" step="0.01" min="0.01" />
       </div>
       <div class="form-row">
@@ -728,31 +804,71 @@
     </div>
   </div>
 
-  <!-- Upload Data Modal -->
-  <div id="upload-modal" class="modal-backdrop">
-    <div class="modal">
-      <h3>Upload Product or Sales Data</h3>
-      <div class="form-row">
-        <label for="upload-kind">Dataset Type</label>
-        <select id="upload-kind">
-          <option value="sales">Sales Transactions (CSV or JSON)</option>
-          <option value="products">Products Catalog (CSV or JSON)</option>
-        </select>
+  <!-- New Bill / Checkout Modal -->
+  <div id="bill-modal" class="modal-backdrop">
+    <div class="modal modal-wide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;">New Customer Bill</h3>
+        <button class="btn-sm" onclick="closeBillModal()">Close</button>
       </div>
-      <div class="form-row">
-        <label for="upload-mode">Import Mode</label>
-        <select id="upload-mode">
-          <option value="append">Append to existing SQLite records</option>
-          <option value="replace">Replace all tables before import</option>
-        </select>
+
+      <div id="bill-builder">
+        <div class="bill-add-row">
+          <div class="form-row" style="margin:0;">
+            <label for="bill-product">Product</label>
+            <select id="bill-product"></select>
+          </div>
+          <div class="form-row" style="margin:0;">
+            <label for="bill-qty">Qty</label>
+            <input id="bill-qty" type="number" min="1" step="1" value="1" />
+          </div>
+          <button type="button" class="btn-primary" onclick="addToBillCart()">Add Item</button>
+        </div>
+
+        <div class="table-wrap" style="max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th class="num">Price</th>
+                <th class="num">Qty</th>
+                <th class="num">Total</th>
+                <th class="num">Remove</th>
+              </tr>
+            </thead>
+            <tbody id="bill-cart-body"></tbody>
+          </table>
+        </div>
+
+        <div class="bill-meta-row">
+          <div class="form-row" style="margin:0;">
+            <label for="bill-date">Bill Date</label>
+            <input id="bill-date" type="date" />
+          </div>
+          <div class="form-row" style="margin:0;">
+            <label for="bill-discount">Discount (%)</label>
+            <input id="bill-discount" type="number" min="0" max="100" step="0.5" value="0" oninput="renderBillCart()" />
+          </div>
+        </div>
+
+        <div class="bill-summary">
+          <div class="bill-summary-row"><span>Subtotal</span><span id="bill-subtotal">₹0.00</span></div>
+          <div class="bill-summary-row"><span>Discount</span><span id="bill-disc-amt">-₹0.00</span></div>
+          <div class="bill-summary-row bill-summary-total"><span>Net Total</span><span id="bill-net-total">₹0.00</span></div>
+        </div>
+
+        <div class="modal-footer">
+          <button onclick="closeBillModal()">Cancel</button>
+          <button class="btn-primary" onclick="completeBill()">Complete Bill &amp; Update Stock</button>
+        </div>
       </div>
-      <div class="form-row">
-        <label for="upload-file">Choose .csv or .json file</label>
-        <input id="upload-file" type="file" accept=".csv,.json" />
-      </div>
-      <div class="modal-footer">
-        <button onclick="closeUploadModal()">Cancel</button>
-        <button class="btn-primary" onclick="submitUpload()">Import Data</button>
+
+      <div id="bill-receipt" style="display:none;">
+        <div class="receipt-box" id="bill-receipt-content"></div>
+        <div class="modal-footer">
+          <button onclick="window.print()">Print Receipt</button>
+          <button class="btn-primary" onclick="resetBillModal()">Create Another Bill</button>
+        </div>
       </div>
     </div>
   </div>
@@ -784,7 +900,9 @@
 
   <script>
     let currentProducts = [];
+    let allCatalogProducts = [];
     let currentLowStock = [];
+    let billCart = [];
 
     function showToast(msg) {
       document.getElementById("toast-msg").textContent = msg;
@@ -796,7 +914,7 @@
     }
 
     function formatMoney(val) {
-      return "$" + Number(val || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return "₹" + Number(val || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function escapeHtml(text) {
@@ -814,9 +932,10 @@
     }
 
     function renderDashboard(data, updateCharts = false) {
-      const { analytics, products, logs } = data;
+      const { analytics, products, all_products, sales_history, logs } = data;
       const s = analytics.summary;
       currentProducts = products;
+      allCatalogProducts = all_products || products;
       currentLowStock = analytics.low_stock_products;
 
       document.getElementById("kpi-revenue").textContent = formatMoney(s.total_revenue);
@@ -864,6 +983,27 @@
             <td class="num">${formatMoney(p.price)}</td>
             <td class="num">${p.stock}</td>
             <td class="num"><button class="btn-sm" onclick="openEditModal('${escapeHtml(p.product_id)}')">Edit</button></td>
+          </tr>
+        `).join("");
+      }
+
+      // Sales history table
+      const salesRows = sales_history || [];
+      document.getElementById("sales-count").textContent = salesRows.length;
+      const salesBody = document.getElementById("sales-body");
+      if (!salesRows.length) {
+        salesBody.innerHTML = `<tr><td colspan="8" class="empty-state">No sales recorded yet. Click "+ New Bill" to record a sale.</td></tr>`;
+      } else {
+        salesBody.innerHTML = salesRows.map(r => `
+          <tr>
+            <td><strong>${escapeHtml(r.sale_id)}</strong></td>
+            <td>${escapeHtml(r.sale_date)}</td>
+            <td>${escapeHtml(r.product_id)} — ${escapeHtml(r.product_name)}</td>
+            <td>${escapeHtml(r.category)}</td>
+            <td class="num">${r.quantity}</td>
+            <td class="num">${formatMoney(r.unit_price)}</td>
+            <td class="num">${Number(r.discount_pct || 0)}%</td>
+            <td class="num"><strong>${formatMoney(r.net_revenue)}</strong></td>
           </tr>
         `).join("");
       }
@@ -973,47 +1113,151 @@
       window.location.href = `/api/export/low-stock?reorder_level=${encodeURIComponent(reorder)}`;
     }
 
-    function openUploadModal() {
-      document.getElementById("upload-modal").classList.add("open");
+    function openBillModal() {
+      resetBillModal();
+      document.getElementById("bill-modal").classList.add("open");
     }
 
-    function closeUploadModal() {
-      document.getElementById("upload-modal").classList.remove("open");
+    function closeBillModal() {
+      document.getElementById("bill-modal").classList.remove("open");
     }
 
-    function submitUpload() {
-      const fileInput = document.getElementById("upload-file");
-      const file = fileInput.files[0];
-      if (!file) {
-        showToast("Please choose a .csv or .json file first.");
+    function resetBillModal() {
+      billCart = [];
+      document.getElementById("bill-builder").style.display = "block";
+      document.getElementById("bill-receipt").style.display = "none";
+      document.getElementById("bill-qty").value = 1;
+      document.getElementById("bill-discount").value = 0;
+      document.getElementById("bill-date").value = new Date().toISOString().slice(0, 10);
+
+      const select = document.getElementById("bill-product");
+      const inStock = allCatalogProducts.filter(p => Number(p.stock) > 0);
+      if (!inStock.length) {
+        select.innerHTML = `<option value="">No products in stock</option>`;
+      } else {
+        select.innerHTML = inStock.map(p =>
+          `<option value="${escapeHtml(p.product_id)}">${escapeHtml(p.product_id)} — ${escapeHtml(p.name)} (${formatMoney(p.price)} | ${p.stock} left)</option>`
+        ).join("");
+      }
+      renderBillCart();
+    }
+
+    function addToBillCart() {
+      const pid = document.getElementById("bill-product").value;
+      const qty = Math.floor(Number(document.getElementById("bill-qty").value));
+      if (!pid || qty <= 0) {
+        showToast("Select a product and enter a valid quantity.");
         return;
       }
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const payload = {
-          kind: document.getElementById("upload-kind").value,
-          mode: document.getElementById("upload-mode").value,
-          filename: file.name,
-          content: reader.result,
-          reorder_level: Number(document.getElementById("reorder-input").value || 15)
-        };
-        const res = await fetch("/api/upload", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+      const product = allCatalogProducts.find(p => p.product_id === pid);
+      if (!product) return;
+
+      const existing = billCart.find(item => item.product_id === pid);
+      const nextQty = (existing ? existing.quantity : 0) + qty;
+      if (nextQty > Number(product.stock)) {
+        showToast(`Only ${product.stock} unit(s) of ${product.name} available in stock.`);
+        return;
+      }
+
+      if (existing) {
+        existing.quantity = nextQty;
+      } else {
+        billCart.push({
+          product_id: product.product_id,
+          name: product.name,
+          price: Number(product.price),
+          quantity: qty
         });
-        const result = await res.json();
-        if (!res.ok) {
-          showToast(result.error || "Upload failed.");
-          return;
-        }
-        closeUploadModal();
-        fileInput.value = "";
-        renderDashboard(result.dashboard, true);
-        const st = result.stats;
-        showToast(`Import complete — Products: +${st.products_inserted} (${st.products_rejected} rejected), Sales: +${st.sales_inserted} (${st.sales_rejected} rejected).`);
+      }
+      document.getElementById("bill-qty").value = 1;
+      renderBillCart();
+    }
+
+    function removeFromBillCart(pid) {
+      billCart = billCart.filter(item => item.product_id !== pid);
+      renderBillCart();
+    }
+
+    function renderBillCart() {
+      const tbody = document.getElementById("bill-cart-body");
+      if (!billCart.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Add products above to build a bill.</td></tr>`;
+      } else {
+        tbody.innerHTML = billCart.map(item => `
+          <tr>
+            <td><strong>${escapeHtml(item.product_id)}</strong> · ${escapeHtml(item.name)}</td>
+            <td class="num">${formatMoney(item.price)}</td>
+            <td class="num">${item.quantity}</td>
+            <td class="num"><strong>${formatMoney(item.price * item.quantity)}</strong></td>
+            <td class="num"><button class="btn-sm" onclick="removeFromBillCart('${escapeHtml(item.product_id)}')">Remove</button></td>
+          </tr>
+        `).join("");
+      }
+
+      const subtotal = billCart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const discPct = Math.min(100, Math.max(0, Number(document.getElementById("bill-discount").value || 0)));
+      const discAmt = subtotal * (discPct / 100);
+      const net = subtotal - discAmt;
+
+      document.getElementById("bill-subtotal").textContent = formatMoney(subtotal);
+      document.getElementById("bill-disc-amt").textContent = `-${formatMoney(discAmt)}`;
+      document.getElementById("bill-net-total").textContent = formatMoney(net);
+    }
+
+    async function completeBill() {
+      if (!billCart.length) {
+        showToast("Add at least one item before completing the bill.");
+        return;
+      }
+      const payload = {
+        items: billCart.map(i => ({ product_id: i.product_id, quantity: i.quantity })),
+        sale_date: document.getElementById("bill-date").value,
+        discount_pct: Number(document.getElementById("bill-discount").value || 0),
+        reorder_level: Number(document.getElementById("reorder-input").value || 15)
       };
-      reader.readAsText(file);
+
+      const res = await fetch("/api/bill", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+      if (!res.ok) {
+        showToast(`Billing error: ${result.error}`);
+        return;
+      }
+
+      renderDashboard(result.dashboard, true);
+      const b = result.bill;
+      document.getElementById("bill-builder").style.display = "none";
+      document.getElementById("bill-receipt").style.display = "block";
+      document.getElementById("bill-receipt-content").innerHTML = `
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <strong>RetailPulse Receipt</strong>
+          <span>Date: ${escapeHtml(b.bill_date)}</span>
+        </div>
+        <table style="margin-bottom:10px;">
+          <thead>
+            <tr><th>Sale ID</th><th>Item</th><th class="num">Qty</th><th class="num">Net</th></tr>
+          </thead>
+          <tbody>
+            ${b.items.map(it => `
+              <tr>
+                <td>${escapeHtml(it.sale_id)}</td>
+                <td>${escapeHtml(it.product_id)} · ${escapeHtml(it.name)}</td>
+                <td class="num">${it.quantity}</td>
+                <td class="num">${formatMoney(it.net)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+        <div class="bill-summary" style="margin-top:8px;">
+          <div class="bill-summary-row"><span>Gross Total</span><span>${formatMoney(b.gross_total)}</span></div>
+          <div class="bill-summary-row"><span>Discount (${b.discount_pct}%)</span><span>-${formatMoney(b.discount_total)}</span></div>
+          <div class="bill-summary-row bill-summary-total"><span>Paid Total</span><span>${formatMoney(b.net_total)}</span></div>
+        </div>
+      `;
+      showToast(`Bill saved (${b.items.length} line item(s), ${formatMoney(b.net_total)}). Stock updated automatically!`);
     }
 
     function toggleAgentDrawer(forceState) {

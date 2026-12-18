@@ -316,13 +316,13 @@ class RetailAnalyzer:
             bars = ax.bar(months, revenues, color=colors, width=0.55, zorder=3)
             ax.grid(axis="y", linestyle="--", alpha=0.5, color="#cbd5e1", zorder=0)
             ax.set_title("Monthly Net Revenue", fontsize=12, fontweight="bold", color="#0f172a", pad=12)
-            ax.set_ylabel("Revenue ($)", fontsize=10, color="#334155")
+            ax.set_ylabel("Revenue (₹)", fontsize=10, color="#334155")
             ax.tick_params(axis="x", labelsize=9, colors="#334155")
             ax.tick_params(axis="y", labelsize=9, colors="#334155")
             ax.spines["top"].set_visible(False)
             ax.spines["right"].set_visible(False)
             for bar, rev in zip(bars, revenues):
-                label = f"${rev:,.0f}" if rev > 0 else "$0"
+                label = f"₹{rev:,.0f}" if rev > 0 else "₹0"
                 ax.text(
                     bar.get_x() + bar.get_width() / 2,
                     bar.get_height() + max(revenues or [1]) * 0.02,
@@ -369,7 +369,7 @@ class RetailAnalyzer:
                 ax.text(
                     bar.get_width() + max_u * 0.02,
                     bar.get_y() + bar.get_height() / 2,
-                    f"{u} units (${rev:,.2f})",
+                    f"{u} units (₹{rev:,.2f})",
                     va="center",
                     ha="left",
                     fontsize=8.5,
@@ -423,9 +423,9 @@ class RetailAnalyzer:
             f"Total Products       : {summary['total_products']}",
             f"Total Transactions   : {summary['total_transactions']}",
             f"Total Units Sold     : {summary['total_units_sold']}",
-            f"Gross Revenue        : ${summary['gross_revenue']:,.2f}",
-            f"Discounts Applied    : ${summary['total_discount']:,.2f}",
-            f"Net Total Revenue    : ${summary['total_revenue']:,.2f}",
+            f"Gross Revenue        : ₹{summary['gross_revenue']:,.2f}",
+            f"Discounts Applied    : ₹{summary['total_discount']:,.2f}",
+            f"Net Total Revenue    : ₹{summary['total_revenue']:,.2f}",
             f"Low-Stock Threshold  : < {summary['reorder_level']} units",
             f"Low-Stock Alerts     : {summary['low_stock_count']} items",
             "",
@@ -433,7 +433,7 @@ class RetailAnalyzer:
         ]
         for row in analytics["monthly_revenue"]:
             lines.append(
-                f"  {row['month']}: ${row['net_revenue']:>9,.2f}  ({row['units_sold']} units, {row['transactions']} sales)"
+                f"  {row['month']}: ₹{row['net_revenue']:>9,.2f}  ({row['units_sold']} units, {row['transactions']} sales)"
             )
 
         lines.append("")
@@ -441,7 +441,7 @@ class RetailAnalyzer:
         for idx, row in enumerate(analytics["top_selling_products"], start=1):
             lines.append(
                 f"  {idx}. {row['product_id']} - {row['product_name']}: "
-                f"{row['units_sold']} units | ${row['net_revenue']:,.2f}"
+                f"{row['units_sold']} units | ₹{row['net_revenue']:,.2f}"
             )
 
         lines.append("")

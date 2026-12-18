@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from datetime import datetime
 import logging
+import re
 import sqlite3
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Tuple
@@ -215,6 +217,140 @@ class RetailDatabase:
         updated = self.get_product(pid)
         assert updated is not None
         return updated
+
+    def record_bill(
+        self,
+        items: List[Dict[str, Any]],
+        sale_date: Optional[str] = None,
+        discount_pct: float = 0.0,
+    ) -> Dict[str, Any]:
+        """Record a multi-item customer bill atomically and deduct product stock."""
+        if not items:
+            raise ValidationError("Bill must contain at least one product.")
+
+        bill_date = (sale_date or "").strip() or datetime.now().strftime("%Y-%m-%d")
+        try:
+            discount = round(float(discount_pct), 2)
+        except (TypeError, ValueError) as exc:
+            raise ValidationError(f"Invalid discount_pct: {discount_pct!r}") from exc
+        if discount < 0 or discount > 100:
+            raise ValidationError("Discount must be between 0 and 100.")
+
+        merged_qty: Dict[str, int] = {}
+        for entry in items:
+            pid = str(entry.get("product_id", "")).strip().upper()
+            if not pid:
+                raise ValidationError("Each bill item requires a product_id.")
+            try:
+                qty_float = float(entry.get("quantity", 0))
+                if not qty_float.is_integer():
+                    raise ValueError
+                qty = int(qty_float)
+            except (TypeError, ValueError) as exc:
+                raise ValidationError(f"Invalid quantity for {pid}: {entry.get('quantity')!r}") from exc
+            if qty <= 0:
+                raise ValidationError(f"Quantity for {pid} must be greater than 0.")
+            merged_qty[pid] = merged_qty.get(pid, 0) + qty
+
+        with self._connect() as conn:
+            # Generate sequential S-prefixed sale IDs without colliding with existing records.
+            existing_ids = conn.execute("SELECT sale_id FROM sales;").fetchall()
+            max_num = 1000
+            for row in existing_ids:
+                match = re.fullmatch(r"S(\d+)", str(row["sale_id"]).upper())
+                if match:
+                    max_num = max(max_num, int(match.group(1)))
+
+            receipt_items: List[Dict[str, Any]] = []
+            gross_total = 0.0
+            net_total = 0.0
+
+            for pid, qty in merged_qty.items():
+                prod = conn.execute(
+                    "SELECT product_id, name, price, stock FROM products WHERE product_id = ?;",
+                    (pid,),
+                ).fetchone()
+                if not prod:
+                    raise ValidationError(f"Unknown product_id '{pid}'.")
+                available = int(prod["stock"])
+                if available < qty:
+                    raise ValidationError(
+                        f"Insufficient stock for {pid} ({prod['name']}): requested {qty}, available {available}."
+                    )
+
+                max_num += 1
+                sale_id = f"S{max_num}"
+                sale = Sale.from_dict(
+                    {
+                        "sale_id": sale_id,
+                        "product_id": pid,
+                        "quantity": qty,
+                        "sale_date": bill_date,
+                        "discount_pct": discount,
+                    }
+                )
+
+                conn.execute(
+                    """
+                    INSERT INTO sales (sale_id, product_id, quantity, sale_date, discount_pct)
+                    VALUES (?, ?, ?, ?, ?);
+                    """,
+                    (sale.sale_id, sale.product_id, sale.quantity, sale.sale_date, sale.discount_pct),
+                )
+                conn.execute(
+                    "UPDATE products SET stock = stock - ? WHERE product_id = ?;",
+                    (sale.quantity, sale.product_id),
+                )
+
+                unit_price = float(prod["price"])
+                line_gross = round(unit_price * sale.quantity, 2)
+                line_net = sale.calculate_revenue(unit_price)
+                gross_total = round(gross_total + line_gross, 2)
+                net_total = round(net_total + line_net, 2)
+                receipt_items.append(
+                    {
+                        "sale_id": sale.sale_id,
+                        "product_id": sale.product_id,
+                        "name": prod["name"],
+                        "unit_price": unit_price,
+                        "quantity": sale.quantity,
+                        "gross": line_gross,
+                        "net": line_net,
+                    }
+                )
+
+        return {
+            "bill_date": bill_date,
+            "discount_pct": discount,
+            "items": receipt_items,
+            "gross_total": gross_total,
+            "discount_total": round(gross_total - net_total, 2),
+            "net_total": net_total,
+        }
+
+    def fetch_recent_sales(self, limit: int = 100) -> List[Dict[str, Any]]:
+        """Return recent sales transactions joined with product info, newest first."""
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT
+                    s.sale_id,
+                    s.product_id,
+                    p.name AS product_name,
+                    p.category,
+                    p.price AS unit_price,
+                    s.quantity,
+                    s.sale_date,
+                    s.discount_pct,
+                    ROUND(p.price * s.quantity * (1.0 - s.discount_pct / 100.0), 2) AS net_revenue
+                FROM sales s
+                JOIN products p ON s.product_id = p.product_id
+                ORDER BY s.sale_date DESC, s.sale_id DESC
+                LIMIT ?;
+                """,
+                (limit,),
+            ).fetchall()
+            return [dict(row) for row in rows]
 
     def fetch_products_df(self) -> pd.DataFrame:
         """Return all products as a Pandas DataFrame."""

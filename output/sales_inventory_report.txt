@@ -1,37 +1,30 @@
 =========================================================
            RETAIL SALES & INVENTORY REPORT
 =========================================================
-Total Products       : 42
-Total Transactions   : 21
-Total Units Sold     : 123
-Gross Revenue        : $1,198.00
-Discounts Applied    : $38.38
-Net Total Revenue    : $1,159.62
+Total Products       : 70
+Total Transactions   : 11
+Total Units Sold     : 18
+Gross Revenue        : ₹4,053.00
+Discounts Applied    : ₹125.00
+Net Total Revenue    : ₹3,928.00
 Low-Stock Threshold  : < 15 units
-Low-Stock Alerts     : 9 items
+Low-Stock Alerts     : 7 items
 
 --- MONTHLY REVENUE ---
-  2026-01: $   157.15  (20 units, 4 sales)
-  2026-02: $   202.90  (17 units, 4 sales)
-  2026-03: $     0.00  (0 units, 0 sales)
-  2026-04: $   210.55  (27 units, 4 sales)
-  2026-05: $   269.90  (24 units, 4 sales)
-  2026-06: $   319.12  (35 units, 5 sales)
+  2026-12: ₹ 3,928.00  (18 units, 11 sales)
 
 --- TOP-SELLING PRODUCTS ---
-  1. P107 - Dark Chocolate Bar (70%): 24 units | $91.65
-  2. P101 - Organic Green Tea (100g): 20 units | $167.02
-  3. P102 - Artisan Espresso Beans (500g): 18 units | $304.20
-  4. P103 - Wholegrain Oat Cookies: 12 units | $54.15
-  5. P105 - Raw Wildflower Honey (350g): 10 units | $112.50
+  1. P217 - Water Bottle: 5 units | ₹1,125.00
+  2. P210 - Shampoo 180ml: 3 units | ₹480.00
+  3. P221 - Basmati Rice 1kg: 2 units | ₹240.00
+  4. P219 - Jeans: 1 units | ₹999.00
+  5. P218 - T-shirt: 1 units | ₹499.00
 
 --- LOW-STOCK INVENTORY ALERTS (< 15) ---
-  [ALERT] P110 - Reusable Canvas Tote Bag | Stock: 6 | Supplier: EcoThread Studio
-  [ALERT] P103 - Wholegrain Oat Cookies | Stock: 8 | Supplier: Golden Crumb Bakery
-  [ALERT] P105 - Raw Wildflower Honey (350g) | Stock: 9 | Supplier: Meadow Apiaries
-  [ALERT] P219 - Jeans | Stock: 10 | Supplier: Fashion Hub Distributors (S109)
+  [ALERT] P217 - Water Bottle | Stock: 7 | Supplier: Bright Home Products (S108)
+  [ALERT] P219 - Jeans | Stock: 9 | Supplier: Fashion Hub Distributors (S109)
   [ALERT] P223 - Maggi Noodles | Stock: 10 | Supplier: Metro Wholesale Mart (S103)
-  [ALERT] P112 - Matcha Latte Mix (200g) | Stock: 11 | Supplier: Leaf & Loom Co.
-  [ALERT] P102 - Artisan Espresso Beans (500g) | Stock: 12 | Supplier: RoastCraft Suppliers
-  [ALERT] P217 - Water Bottle | Stock: 12 | Supplier: Bright Home Products (S108)
-  [ALERT] P108 - Sparkling Mineral Water (6-Pack) | Stock: 14 | Supplier: Alpine Springs
+  [ALERT] P154 - Room Freshener | Stock: 12 | Supplier: Sai General Traders (S106)
+  [ALERT] P156 - Extension Board | Stock: 12 | Supplier: Green Valley Suppliers (S107)
+  [ALERT] P165 - Kurti | Stock: 12 | Supplier: Fashion Hub Distributors (S109)
+  [ALERT] P150 - Conditioner 180ml | Stock: 14 | Supplier: Royal Food Distributors (S105)

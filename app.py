@@ -73,10 +73,14 @@ def build_dashboard_payload(
             analyzer.generate_charts(analytics, CHARTS_DIR)
             analyzer.generate_text_report(analytics, OUTPUT_DIR / "sales_inventory_report.txt")
         products = db.search_products(query)
+        all_products = products if not query.strip() else db.search_products("")
+        sales_history = db.fetch_recent_sales(limit=100)
         logs = read_recent_logs()
     return {
         "analytics": analytics,
         "products": products,
+        "all_products": all_products,
+        "sales_history": sales_history,
         "logs": logs,
     }
 
@@ -230,32 +234,19 @@ class RetailRequestHandler(BaseHTTPRequestHandler):
             self._send_json({"stats": stats, "dashboard": dashboard})
             return
 
-        if parsed.path == "/api/upload":
-            kind = str(body.get("kind", "")).lower()
-            filename = Path(str(body.get("filename", "upload.csv"))).name
-            content = str(body.get("content", ""))
-            mode = str(body.get("mode", "append")).lower()
-            reorder_level = max(1, int(body.get("reorder_level", 15)))
-
-            if kind not in {"products", "sales"}:
-                self._send_json({"error": "Upload kind must be 'products' or 'sales'."}, status=400)
-                return
-            suffix = Path(filename).suffix.lower()
-            if suffix not in {".csv", ".json"}:
-                self._send_json({"error": "Only .csv and .json files are supported."}, status=400)
-                return
-
-            uploads_dir = DATA_DIR / "uploads"
-            uploads_dir.mkdir(parents=True, exist_ok=True)
-            temp_path = uploads_dir / f"{kind}_uploaded{suffix}"
-            temp_path.write_text(content, encoding="utf-8")
-
+        if parsed.path == "/api/bill":
             try:
+                items = body.get("items", [])
+                if not isinstance(items, list):
+                    raise ValidationError("'items' must be a list.")
+                sale_date = body.get("sale_date")
+                discount_pct = body.get("discount_pct", 0.0)
+                reorder_level = max(1, int(body.get("reorder_level", 15)))
                 with DB_LOCK:
-                    stats = self.analyzer.ingest_files(
-                        products_file=temp_path if kind == "products" else None,
-                        sales_file=temp_path if kind == "sales" else None,
-                        reset=(mode == "replace"),
+                    bill = self.db.record_bill(
+                        items=items,
+                        sale_date=str(sale_date) if sale_date else None,
+                        discount_pct=float(discount_pct),
                     )
                 dashboard = build_dashboard_payload(
                     self.db,
@@ -263,9 +254,9 @@ class RetailRequestHandler(BaseHTTPRequestHandler):
                     reorder_level=reorder_level,
                     refresh_charts=True,
                 )
-                self._send_json({"stats": stats, "dashboard": dashboard})
-            except Exception as exc:
-                self._send_json({"error": f"Upload failed: {exc}"}, status=400)
+                self._send_json({"bill": bill, "dashboard": dashboard})
+            except (ValidationError, ValueError, TypeError) as exc:
+                self._send_json({"error": str(exc)}, status=400)
             return
 
         if parsed.path == "/api/agent/ask":

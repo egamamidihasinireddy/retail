@@ -1,17 +1,4 @@
 product_id,name,category,price,stock,supplier
-P101,Organic Green Tea (100g),Beverages,8.50,42,Leaf & Loom Co.
-P103,Wholegrain Oat Cookies,Snacks,4.75,8,Golden Crumb Bakery
-P104,Cold-Pressed Olive Oil (750ml),Pantry,14.50,25,Mediterranean Imports
-P105,Raw Wildflower Honey (350g),Pantry,11.25,9,Meadow Apiaries
-P106,Himalayan Pink Salt Grinder,Spices,6.00,34,Peak Minerals Ltd.
-P107,Dark Chocolate Bar (70%),Snacks,3.90,55,Cocoa Haven
-P108,Sparkling Mineral Water (6-Pack),Beverages,7.20,14,Alpine Springs
-P109,Almond Butter Smooth (300g),Pantry,9.80,19,NutriHarvest
-P110,Reusable Canvas Tote Bag,Lifestyle,12.00,6,EcoThread Studio
-P111,Scented Soy Candle (Vanilla),Lifestyle,15.50,22,Hearth & Glow
-P112,Matcha Latte Mix (200g),Beverages,16.40,11,Leaf & Loom Co.
-P103,Duplicate Oat Cookies,Snacks,4.75,10,Golden Crumb Bakery
-P113,Missing Price Item,Snacks,,20,Golden Crumb Bakery
 P201,Rice 5kg,Grocery,3.5,45,Sri Lakshmi Traders (S101)
 P202,Sugar 1kg,Grocery,5,80,Sri Lakshmi Traders (S101)
 P203,Cooking Oil 1L,Grocery,1.45,30,Fresh Farm Distributors (S102)
@@ -38,8 +25,47 @@ P223,Maggi Noodles,Snacks,1.4,90,Metro Wholesale Mart (S103)
 P224,Oreo Biscuits,Snacks,4,55,Metro Wholesale Mart (S103)
 P225,Dairy Milk Chocolate,Chocolates,5,65,Metro Wholesale Mart (S103)
 P226,Amul Butter,Dairy,6,20,Fresh Farm Distributors (S102)
-P227,Colgate Toothbrush,Personal Care,3.
-5,45,Royal Food Distributors (S105)
+P227,Colgate Toothbrush,Personal Care,3.5,45,Royal Food Distributors (S105)
 P228,Dove Shampoo,Personal Care,2.5,18,Royal Food Distributors (S105)
 P229,Vim Dishwash Liquid,Household,8,25,Sai General Traders (S106)
 P230,Garbage Bags,Household,2.6,30,Sai General Traders (S106)
+P131,Wheat Flour 5kg,Grocery,240,35,Sri Lakshmi Traders (S101)
+P132,Moong Dal 1kg,Grocery,140,42,Sri Lakshmi Traders (S101)
+P133,Salt 1kg,Grocery,25,75,Sri Lakshmi Traders (S101)
+P134,Turmeric Powder 200g,Grocery,45,50,Sri Lakshmi Traders (S101)
+P135,Red Chilli Powder 500g,Grocery,110,28,Sri Lakshmi Traders (S101)
+P136,Curd 500g,Dairy,35,24,Fresh Farm Distributors (S102)
+P137,Paneer 200g,Dairy,90,15,Fresh Farm Distributors (S102)
+P138,Cheese Slices,Dairy,120,22,Fresh Farm Distributors (S102)
+P139,Orange Juice 1L,Beverages,110,30,Metro Wholesale Mart (S103)
+P140,Mineral Water 1L,Beverages,20,100,Metro Wholesale Mart (S103)
+P141,Energy Drink,Beverages,110,18,Metro Wholesale Mart (S103)
+P142,Potato Biscuits,Snacks,35,45,Metro Wholesale Mart (S103)
+P143,Popcorn Pack,Snacks,40,38,Metro Wholesale Mart (S103)
+P144,Corn Flakes 500g,Breakfast,180,20,Daily Needs Suppliers (S104)
+P145,Oats 1kg,Breakfast,160,25,Daily Needs Suppliers (S104)
+P146,Honey 250g,Grocery,150,16,Daily Needs Suppliers (S104)
+P147,Hand Wash 250ml,Personal Care,95,32,Royal Food Distributors (S105)
+P148,Body Lotion 200ml,Personal Care,210,19,Royal Food Distributors (S105)
+P149,Hair Oil 200ml,Personal Care,130,27,Royal Food Distributors (S105)
+P150,Conditioner 180ml,Personal Care,190,14,Royal Food Distributors (S105)
+P151,Toilet Cleaner 500ml,Household,95,26,Sai General Traders (S106)
+P152,Dishwashing Bar,Household,25,65,Sai General Traders (S106)
+P153,Laundry Soap,Household,35,55,Sai General Traders (S106)
+P154,Room Freshener,Household,160,12,Sai General Traders (S106)
+P155,LED Bulb 9W,Electronics,90,40,Green Valley Suppliers (S107)
+P156,Extension Board,Electronics,350,12,Green Valley Suppliers (S107)
+P157,Mobile Charger,Electronics,450,18,Green Valley Suppliers (S107)
+P158,Earphones,Electronics,299,25,Green Valley Suppliers (S107)
+P159,Lunch Box,Accessories,220,20,Bright Home Products (S108)
+P160,Umbrella,Accessories,300,15,Bright Home Products (S108)
+P161,School Bag,Accessories,650,18,Bright Home Products (S108)
+P162,Wallet,Accessories,350,22,Bright Home Products (S108)
+P163,Casual Shirt,Clothing,699,16,Fashion Hub Distributors (S109)
+P164,Leggings,Clothing,299,30,Fashion Hub Distributors (S109)
+P165,Kurti,Clothing,799,12,Fashion Hub Distributors (S109)
+P166,Socks Pack,Clothing,120,45,Fashion Hub Distributors (S109)
+P167,A4 Paper Bundle,Stationery,180,35,Smart Stationery Suppliers (S110)
+P168,Sketch Pens,Stationery,85,40,Smart Stationery Suppliers (S110)
+P169,Highlighter Set,Stationery,150,25,Smart Stationery Suppliers (S110)
+P170,Stapler,Stationery,75,30,Smart Stationery Suppliers (S110)

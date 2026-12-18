@@ -143,7 +143,7 @@ class RetailInventoryAgent:
             f"Here is your live shop snapshot:\n"
             f"- Catalog: {s['total_products']} products ({s['low_stock_count']} below {reorder_level} units)\n"
             f"- Sales: {s['total_transactions']} valid transactions, {s['total_units_sold']} units sold\n"
-            f"- Net Revenue: ${s['total_revenue']:,.2f} (${s['total_discount']:,.2f} in discounts)\n\n"
+            f"- Net Revenue: ₹{s['total_revenue']:,.2f} (₹{s['total_discount']:,.2f} in discounts)\n\n"
             f"Ask me about all inventory, a specific SKU (like P102), suppliers, low stock, monthly revenue, or error logs."
         )
         return {"reply": reply, "items": [], "suggestions": DEFAULT_SUGGESTIONS}
@@ -170,14 +170,14 @@ class RetailInventoryAgent:
                 "id": row["product_id"],
                 "label": row["name"],
                 "meta": f"{row['category']} • {row['supplier']}",
-                "value": f"{int(row['stock'])} in stock · ${float(row['price']):,.2f}",
+                "value": f"{int(row['stock'])} in stock · ₹{float(row['price']):,.2f}",
                 "alert": int(row["stock"]) < reorder_level,
             }
             for _, row in df.sort_values(by="product_id").iterrows()
         ]
         reply = (
             f"{title}: {len(df)} products, {total_units} total units in stock, "
-            f"total stock value ${total_value:,.2f} ({low_count} below reorder level {reorder_level})."
+            f"total stock value ₹{total_value:,.2f} ({low_count} below reorder level {reorder_level})."
         )
         return {
             "reply": reply,
@@ -201,9 +201,9 @@ class RetailInventoryAgent:
 
         reply = (
             f"{pid} — {product['name']} ({product['category']})\n"
-            f"- Price: ${float(product['price']):,.2f} | Stock: {stock} units ({status})\n"
+            f"- Price: ₹{float(product['price']):,.2f} | Stock: {stock} units ({status})\n"
             f"- Supplier: {product['supplier']}\n"
-            f"- Sales performance: {units_sold} units sold, ${net_rev:,.2f} net revenue"
+            f"- Sales performance: {units_sold} units sold, ₹{net_rev:,.2f} net revenue"
         )
         return {
             "reply": reply,
@@ -281,7 +281,7 @@ class RetailInventoryAgent:
                     "id": r["product_id"],
                     "label": r["product_name"],
                     "meta": r["category"],
-                    "value": f"{r['units_sold']} units · ${r['net_revenue']:,.2f}",
+                    "value": f"{r['units_sold']} units · ₹{r['net_revenue']:,.2f}",
                     "alert": False,
                 }
                 for r in slowest
@@ -298,7 +298,7 @@ class RetailInventoryAgent:
                 "id": r["product_id"],
                 "label": r["product_name"],
                 "meta": r["category"],
-                "value": f"{r['units_sold']} units · ${r['net_revenue']:,.2f}",
+                "value": f"{r['units_sold']} units · ₹{r['net_revenue']:,.2f}",
                 "alert": False,
             }
             for r in top
@@ -333,15 +333,15 @@ class RetailInventoryAgent:
                 "id": m["month"],
                 "label": f"{m['transactions']} transaction(s)",
                 "meta": f"{m['units_sold']} units sold",
-                "value": f"${m['net_revenue']:,.2f}",
+                "value": f"₹{m['net_revenue']:,.2f}",
                 "alert": m["net_revenue"] == 0,
             }
             for m in monthly
         ]
         reply = (
-            f"Total net revenue is ${s['total_revenue']:,.2f} across {s['total_transactions']} orders "
-            f"(gross ${s['gross_revenue']:,.2f}, discounts ${s['total_discount']:,.2f}). "
-            f"Peak month: {best_month['month']} (${best_month['net_revenue']:,.2f}).{zero_note}"
+            f"Total net revenue is ₹{s['total_revenue']:,.2f} across {s['total_transactions']} orders "
+            f"(gross ₹{s['gross_revenue']:,.2f}, discounts ₹{s['total_discount']:,.2f}). "
+            f"Peak month: {best_month['month']} (₹{best_month['net_revenue']:,.2f}).{zero_note}"
         )
         return {
             "reply": reply,

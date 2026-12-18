@@ -237,6 +237,38 @@ class RetailAnalysisTests(unittest.TestCase):
         self.assertIn("1 logged", log_res["reply"])
         self.assertIn("P999", log_res["items"][0]["label"])
 
+    def test_record_bill_deducts_stock_and_rolls_back_on_shortage(self) -> None:
+        """Billing must save sales, deduct stock, and roll back atomically if stock is low."""
+        self.db.insert_products(
+            [
+                Product("P201", "Rice 5kg", "Grocery", 350.0, 10, "Sri Lakshmi Traders"),
+                Product("P202", "Sugar 1kg", "Grocery", 50.0, 3, "Sri Lakshmi Traders"),
+            ],
+            self.logger,
+        )
+
+        # Insufficient stock on second item must abort the entire bill cleanly.
+        with self.assertRaises(ValidationError):
+            self.db.record_bill(
+                items=[{"product_id": "P201", "quantity": 2}, {"product_id": "P202", "quantity": 5}],
+                sale_date="2026-07-01",
+                discount_pct=10.0,
+            )
+        self.assertEqual(self.db.get_product("P201")["stock"], 10)
+        self.assertEqual(len(self.db.fetch_recent_sales()), 0)
+
+        # Valid bill deducts stock and records sales with discount.
+        bill = self.db.record_bill(
+            items=[{"product_id": "P201", "quantity": 2}, {"product_id": "P202", "quantity": 1}],
+            sale_date="2026-07-01",
+            discount_pct=10.0,
+        )
+        self.assertEqual(bill["gross_total"], 750.0)
+        self.assertEqual(bill["net_total"], 675.0)
+        self.assertEqual(self.db.get_product("P201")["stock"], 8)
+        self.assertEqual(self.db.get_product("P202")["stock"], 2)
+        self.assertEqual(len(self.db.fetch_recent_sales()), 2)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
