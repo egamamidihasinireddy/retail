@@ -1,6 +1,5 @@
 product_id,name,category,price,stock,supplier
 P219,Jeans,Clothing,999.0,10,Fashion Hub Distributors (S109)
-P223,Maggi Noodles,Snacks,14.0,10,Metro Wholesale Mart (S103)
 P154,Room Freshener,Household,160.0,12,Sai General Traders (S106)
 P156,Extension Board,Electronics,350.0,12,Green Valley Suppliers (S107)
 P165,Kurti,Clothing,799.0,12,Fashion Hub Distributors (S109)

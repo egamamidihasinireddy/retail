@@ -2,29 +2,39 @@
            RETAIL SALES & INVENTORY REPORT
 =========================================================
 Total Products       : 70
-Total Transactions   : 11
-Total Units Sold     : 18
-Gross Revenue        : ₹4,053.00
-Discounts Applied    : ₹125.00
-Net Total Revenue    : ₹3,928.00
+Total Transactions   : 26
+Total Units Sold     : 131
+Gross Revenue        : ₹14,559.00
+Discounts Applied    : ₹415.50
+Net Total Revenue    : ₹14,143.50
 Low-Stock Threshold  : < 15 units
-Low-Stock Alerts     : 7 items
+Low-Stock Alerts     : 6 items
 
 --- MONTHLY REVENUE ---
-  2026-12: ₹ 3,928.00  (18 units, 11 sales)
+  2026-01: ₹ 2,205.00  (20 units, 4 sales)
+  2026-02: ₹   935.00  (17 units, 4 sales)
+  2026-03: ₹     0.00  (0 units, 0 sales)
+  2026-04: ₹ 5,503.00  (27 units, 4 sales)
+  2026-05: ₹ 1,424.00  (24 units, 4 sales)
+  2026-06: ₹ 3,542.50  (35 units, 5 sales)
+  2026-07: ₹     0.00  (0 units, 0 sales)
+  2026-08: ₹     0.00  (0 units, 0 sales)
+  2026-09: ₹     0.00  (0 units, 0 sales)
+  2026-10: ₹     0.00  (0 units, 0 sales)
+  2026-11: ₹     0.00  (0 units, 0 sales)
+  2026-12: ₹   534.00  (8 units, 5 sales)
 
 --- TOP-SELLING PRODUCTS ---
-  1. P217 - Water Bottle: 5 units | ₹1,125.00
-  2. P210 - Shampoo 180ml: 3 units | ₹480.00
-  3. P221 - Basmati Rice 1kg: 2 units | ₹240.00
-  4. P219 - Jeans: 1 units | ₹999.00
-  5. P218 - T-shirt: 1 units | ₹499.00
+  1. P207 - Potato Chips: 24 units | ₹470.00
+  2. P201 - Rice 5kg: 20 units | ₹6,877.50
+  3. P202 - Sugar 1kg: 18 units | ₹845.00
+  4. P203 - Cooking Oil 1L: 12 units | ₹1,653.00
+  5. P205 - Bread: 10 units | ₹400.00
 
 --- LOW-STOCK INVENTORY ALERTS (< 15) ---
-  [ALERT] P217 - Water Bottle | Stock: 7 | Supplier: Bright Home Products (S108)
-  [ALERT] P219 - Jeans | Stock: 9 | Supplier: Fashion Hub Distributors (S109)
-  [ALERT] P223 - Maggi Noodles | Stock: 10 | Supplier: Metro Wholesale Mart (S103)
+  [ALERT] P219 - Jeans | Stock: 10 | Supplier: Fashion Hub Distributors (S109)
   [ALERT] P154 - Room Freshener | Stock: 12 | Supplier: Sai General Traders (S106)
   [ALERT] P156 - Extension Board | Stock: 12 | Supplier: Green Valley Suppliers (S107)
   [ALERT] P165 - Kurti | Stock: 12 | Supplier: Fashion Hub Distributors (S109)
+  [ALERT] P217 - Water Bottle | Stock: 12 | Supplier: Bright Home Products (S108)
   [ALERT] P150 - Conditioner 180ml | Stock: 14 | Supplier: Royal Food Distributors (S105)
