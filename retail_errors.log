@@ -1,5 +1,5 @@
-2026-12-17 11:08:31 [WARNING] Duplicate product in 'products.csv' row 13: product_id=P103
-2026-12-17 11:08:31 [ERROR] Invalid product in 'products.csv' row 14: Missing numeric value for 'price'. | raw={'product_id': 'P113', 'name': 'Missing Price Item', 'category': 'Snacks', 'price': '', 'stock': '20', 'supplier': 'Golden Crumb Bakery'}
-2026-12-17 11:08:31 [ERROR] Invalid sale in 'sales.csv' row 23: Field 'quantity' must be > 0, got -3. | raw={'sale_id': 'S1023', 'product_id': 'P101', 'quantity': '-3', 'sale_date': '2026-06-30', 'discount_pct': '0'}
-2026-12-17 11:08:31 [ERROR] Invalid sale in 'sales.csv' row 24: Invalid date format for 'sale_date' (expected YYYY-MM-DD): '2026-15-40' | raw={'sale_id': 'S1024', 'product_id': 'P104', 'quantity': '2', 'sale_date': '2026-15-40', 'discount_pct': '0'}
-2026-12-17 11:08:31 [ERROR] Sale rejected (unknown product_id): sale_id=S1022, product_id=P999
+2026-12-18 09:39:58 [WARNING] Duplicate product in 'products.csv' row 13: product_id=P103
+2026-12-18 09:39:58 [ERROR] Invalid product in 'products.csv' row 14: Missing numeric value for 'price'. | raw={'product_id': 'P113', 'name': 'Missing Price Item', 'category': 'Snacks', 'price': '', 'stock': '20', 'supplier': 'Golden Crumb Bakery'}
+2026-12-18 09:39:58 [ERROR] Invalid sale in 'sales.csv' row 23: Field 'quantity' must be > 0, got -3. | raw={'sale_id': 'S1023', 'product_id': 'P101', 'quantity': '-3', 'sale_date': '2026-06-30', 'discount_pct': '0'}
+2026-12-18 09:39:58 [ERROR] Invalid sale in 'sales.csv' row 24: Invalid date format for 'sale_date' (expected YYYY-MM-DD): '2026-15-40' | raw={'sale_id': 'S1024', 'product_id': 'P104', 'quantity': '2', 'sale_date': '2026-15-40', 'discount_pct': '0'}
+2026-12-18 09:39:58 [ERROR] Sale rejected (unknown product_id): sale_id=S1022, product_id=P999

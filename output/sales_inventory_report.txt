@@ -1,14 +1,14 @@
 =========================================================
            RETAIL SALES & INVENTORY REPORT
 =========================================================
-Total Products       : 12
+Total Products       : 42
 Total Transactions   : 21
 Total Units Sold     : 123
 Gross Revenue        : $1,198.00
 Discounts Applied    : $38.38
 Net Total Revenue    : $1,159.62
 Low-Stock Threshold  : < 15 units
-Low-Stock Alerts     : 8 items
+Low-Stock Alerts     : 9 items
 
 --- MONTHLY REVENUE ---
   2026-01: $   157.15  (20 units, 4 sales)
@@ -26,11 +26,12 @@ Low-Stock Alerts     : 8 items
   5. P105 - Raw Wildflower Honey (350g): 10 units | $112.50
 
 --- LOW-STOCK INVENTORY ALERTS (< 15) ---
-  [ALERT] P103 - Wholegrain Oat Cookies | Stock: 2 | Supplier: Golden Crumb Bakery
   [ALERT] P110 - Reusable Canvas Tote Bag | Stock: 6 | Supplier: EcoThread Studio
-  [ALERT] P104 - Cold-Pressed Olive Oil (750ml) | Stock: 8 | Supplier: Mediterranean Imports
+  [ALERT] P103 - Wholegrain Oat Cookies | Stock: 8 | Supplier: Golden Crumb Bakery
   [ALERT] P105 - Raw Wildflower Honey (350g) | Stock: 9 | Supplier: Meadow Apiaries
+  [ALERT] P219 - Jeans | Stock: 10 | Supplier: Fashion Hub Distributors (S109)
+  [ALERT] P223 - Maggi Noodles | Stock: 10 | Supplier: Metro Wholesale Mart (S103)
   [ALERT] P112 - Matcha Latte Mix (200g) | Stock: 11 | Supplier: Leaf & Loom Co.
   [ALERT] P102 - Artisan Espresso Beans (500g) | Stock: 12 | Supplier: RoastCraft Suppliers
-  [ALERT] P107 - Dark Chocolate Bar (70%) | Stock: 12 | Supplier: Cocoa Haven
+  [ALERT] P217 - Water Bottle | Stock: 12 | Supplier: Bright Home Products (S108)
   [ALERT] P108 - Sparkling Mineral Water (6-Pack) | Stock: 14 | Supplier: Alpine Springs
